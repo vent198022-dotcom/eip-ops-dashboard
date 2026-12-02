@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掛號費調漲後門診人次變化</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2937;--mute:#6b7280;--grid:#e5e7eb;--c1:#2563eb;--c2:#9ca3af}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--ink:#f3f4f6;--mute:#9ca3af;--grid:#374151;--c1:#60a5fa;--c2:#6b7280}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.1rem;margin:0 0 8px}
+.sub{color:var(--mute);font-size:.9rem;margin-bottom:16px}
+.card{background:var(--card);border-radius:10px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mute);font-size:12px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.85rem;margin-bottom:6px}
+.leg label{cursor:pointer;display:flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{border:1px solid var(--grid);background:var(--card);color:var(--ink);border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:.85rem}
+.tabs button.on{background:var(--c1);color:#fff;border-color:var(--c1)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}.pre td{color:var(--mute)}.tot td{font-weight:700}
+.neg{color:#dc2626}.pos{color:#2563eb}
+.note{font-size:.85rem;color:var(--mute)}.note li{margin-bottom:3px}
+.tip{position:fixed;pointer-events:none;background:#111827;color:#fff;font-size:.8rem;padding:6px 10px;border-radius:6px;display:none;white-space:nowrap}
+footer{color:var(--mute);font-size:.78rem}
+</style>
+</head>
+<body><div class="wrap">
+<h1>掛號費調漲後 1 年的門診人次變化</h1>
+<div class="sub">依 113 年各診所調漲掛號費的生效月份分 6 組；每組為組內診所門診人次加總，與前一年同月份比較</div>
+
+<div class="card"><h2>總覽：調漲前後的同比變化</h2><div class="tw"><table id="sum"></table></div></div>
+
+<div class="card"><h2>各組門診人次同比變化（%）</h2>
+<div class="leg" id="leg"></div>
+<svg id="c1" viewBox="0 0 1000 400" role="img" aria-label="各組同比折線圖"></svg>
+<div class="note">橫軸為調漲後第幾個月（第 1 個月＝調漲生效當月）；−3～−1 為調漲前 3 個月（空心點）作對照；同比＝該月人次 ÷ 前一年同月 − 1。</div></div>
+
+<div class="card"><h2>各組逐月人次：調漲後 vs 前一年同期</h2>
+<div class="tabs" id="tabs"></div>
+<div class="note" id="cl" style="margin-bottom:6px"></div>
+<svg id="c2" viewBox="0 0 1000 360" role="img" aria-label="單組人次折線圖"></svg>
+<div class="tw"><table id="tbl"></table></div></div>
+
+<div class="card"><h2>解讀注意</h2><ul class="note">
+<li>每組診所數不同，絕對人次不可跨組比大小，請看同比 %。</li>
+<li>春節錯位：112 年春節在 1 月、113 年在 2 月、114 年在 1 月底，所以 114 年 1 月同比普遍大跌、2 月大漲，兩者互相抵銷；請以「12 個月合計」判讀，不要看單月。</li>
+<li>沒有對照組：各診所在 4～9 月內陸續調漲，找不到「同期未調漲」的診所，因此同比變化不能全部歸因於掛號費。</li>
+<li>調漲前 3 個月的同比（灰字列）反映各組原本的成長趨勢，可對照調漲後的同比看趨勢是否轉折。</li>
+<li>垂楊（嘉義）只有 1 間診所，數字波動較大。</li>
+</ul></div>
+<footer>資料來源：EIP 本機資料庫（門診人數表，統計類別＝全部，口徑見制度/08 C-01）。資料擷取時點：2026-12-01 16:02。調漲月份取自使用者提供的 113 年調漲對照表。</footer>
+</div><div class="tip" id="tip"></div>
+<script>
+const D={"2024-04": {"clinics": ["鳳山", "左營", "精華"], "rows": [{"m": "2024-01", "py": "2023-01", "cur": 8420, "pre": 6073, "cs": 290.0, "ps": 226.0, "n": 3}, {"m": "2024-02", "py": "2023-02", "cur": 7612, "pre": 7099, "cs": 218.0, "ps": 253.0, "n": 3}, {"m": "2024-03", "py": "2023-03", "cur": 10375, "pre": 10023, "cs": 273.0, "ps": 299.0, "n": 3}, {"m": "2024-04", "py": "2023-04", "cur": 8821, "pre": 8542, "cs": 268.0, "ps": 269.0, "n": 3}, {"m": "2024-05", "py": "2023-05", "cur": 8494, "pre": 8383, "cs": 289.0, "ps": 296.0, "n": 3}, {"m": "2024-06", "py": "2023-06", "cur": 7115, "pre": 7477, "cs": 239.0, "ps": 250.0, "n": 3}, {"m": "2024-07", "py": "2023-07", "cur": 7329, "pre": 7421, "cs": 240.0, "ps": 226.0, "n": 3}, {"m": "2024-08", "py": "2023-08", "cur": 8011, "pre": 8080, "cs": 262.0, "ps": 280.0, "n": 3}, {"m": "2024-09", "py": "2023-09", "cur": 8429, "pre": 8680, "cs": 248.0, "ps": 261.0, "n": 3}, {"m": "2024-10", "py": "2023-10", "cur": 8133, "pre": 9703, "cs": 244.0, "ps": 266.0, "n": 3}, {"m": "2024-11", "py": "2023-11", "cur": 8028, "pre": 8204, "cs": 283.0, "ps": 266.0, "n": 3}, {"m": "2024-12", "py": "2023-12", "cur": 7374, "pre": 8061, "cs": 285.0, "ps": 284.0, "n": 3}, {"m": "2025-01", "py": "2024-01", "cur": 7206, "pre": 8420, "cs": 254.0, "ps": 290.0, "n": 3}, {"m": "2025-02", "py": "2024-02", "cur": 7661, "pre": 7612, "cs": 249.0, "ps": 218.0, "n": 3}, {"m": "2025-03", "py": "2024-03", "cur": 10362, "pre": 10375, "cs": 286.0, "ps": 273.0, "n": 3}]}, "2024-05": {"clinics": ["新南", "忠孝", "站前", "士林", "三峽", "新莊", "板橋", "永和", "燦明", "中和"], "rows": [{"m": "2024-02", "py": "2023-02", "cur": 27135, "pre": 32812, "cs": 649.0, "ps": 853.0, "n": 10}, {"m": "2024-03", "py": "2023-03", "cur": 34346, "pre": 37006, "cs": 901.0, "ps": 964.0, "n": 10}, {"m": "2024-04", "py": "2023-04", "cur": 32458, "pre": 32026, "cs": 881.0, "ps": 832.0, "n": 10}, {"m": "2024-05", "py": "2023-05", "cur": 30742, "pre": 31552, "cs": 959.0, "ps": 945.0, "n": 10}, {"m": "2024-06", "py": "2023-06", "cur": 26750, "pre": 28791, "cs": 840.0, "ps": 890.0, "n": 10}, {"m": "2024-07", "py": "2023-07", "cur": 29615, "pre": 31413, "cs": 886.0, "ps": 915.0, "n": 10}, {"m": "2024-08", "py": "2023-08", "cur": 33842, "pre": 33911, "cs": 960.0, "ps": 918.0, "n": 10}, {"m": "2024-09", "py": "2023-09", "cur": 29577, "pre": 32047, "cs": 875.0, "ps": 885.0, "n": 10}, {"m": "2024-10", "py": "2023-10", "cur": 31028, "pre": 34394, "cs": 889.0, "ps": 901.0, "n": 10}, {"m": "2024-11", "py": "2023-11", "cur": 30021, "pre": 30546, "cs": 971.0, "ps": 917.0, "n": 10}, {"m": "2024-12", "py": "2023-12", "cur": 27815, "pre": 28801, "cs": 967.0, "ps": 920.0, "n": 10}, {"m": "2025-01", "py": "2024-01", "cur": 26277, "pre": 31464, "cs": 838.0, "ps": 957.0, "n": 10}, {"m": "2025-02", "py": "2024-02", "cur": 31172, "pre": 27135, "cs": 855.0, "ps": 649.0, "n": 10}, {"m": "2025-03", "py": "2024-03", "cur": 34610, "pre": 34346, "cs": 977.0, "ps": 901.0, "n": 10}, {"m": "2025-04", "py": "2024-04", "cur": 31101, "pre": 32458, "cs": 953.0, "ps": 881.0, "n": 10}]}, "2024-06": {"clinics": ["內湖", "桃園", "中壢", "蘆竹", "龍潭"], "rows": [{"m": "2024-03", "py": "2023-03", "cur": 21735, "pre": 22101, "cs": 491.0, "ps": 521.0, "n": 5}, {"m": "2024-04", "py": "2023-04", "cur": 18889, "pre": 18106, "cs": 474.0, "ps": 455.0, "n": 5}, {"m": "2024-05", "py": "2023-05", "cur": 18144, "pre": 18092, "cs": 496.0, "ps": 504.0, "n": 5}, {"m": "2024-06", "py": "2023-06", "cur": 15789, "pre": 16861, "cs": 448.0, "ps": 458.0, "n": 5}, {"m": "2024-07", "py": "2023-07", "cur": 16425, "pre": 17268, "cs": 458.0, "ps": 478.0, "n": 5}, {"m": "2024-08", "py": "2023-08", "cur": 18432, "pre": 18089, "cs": 466.0, "ps": 472.0, "n": 5}, {"m": "2024-09", "py": "2023-09", "cur": 17293, "pre": 18517, "cs": 414.0, "ps": 429.0, "n": 5}, {"m": "2024-10", "py": "2023-10", "cur": 18451, "pre": 20374, "cs": 431.0, "ps": 487.0, "n": 5}, {"m": "2024-11", "py": "2023-11", "cur": 16535, "pre": 17483, "cs": 452.0, "ps": 479.0, "n": 5}, {"m": "2024-12", "py": "2023-12", "cur": 15831, "pre": 16426, "cs": 470.0, "ps": 488.0, "n": 5}, {"m": "2025-01", "py": "2024-01", "cur": 14682, "pre": 17436, "cs": 401.0, "ps": 490.0, "n": 5}, {"m": "2025-02", "py": "2024-02", "cur": 17390, "pre": 16272, "cs": 419.0, "ps": 361.0, "n": 5}, {"m": "2025-03", "py": "2024-03", "cur": 20355, "pre": 21735, "cs": 470.0, "ps": 491.0, "n": 5}, {"m": "2025-04", "py": "2024-04", "cur": 17235, "pre": 18889, "cs": 459.0, "ps": 474.0, "n": 5}, {"m": "2025-05", "py": "2024-05", "cur": 17553, "pre": 18144, "cs": 472.0, "ps": 496.0, "n": 5}]}, "2024-07": {"clinics": ["新竹", "台中", "東勢", "豐原"], "rows": [{"m": "2024-04", "py": "2023-04", "cur": 13914, "pre": 13214, "cs": 429.0, "ps": 406.0, "n": 4}, {"m": "2024-05", "py": "2023-05", "cur": 13703, "pre": 13220, "cs": 456.0, "ps": 454.0, "n": 4}, {"m": "2024-06", "py": "2023-06", "cur": 12192, "pre": 12035, "cs": 398.0, "ps": 410.0, "n": 4}, {"m": "2024-07", "py": "2023-07", "cur": 12909, "pre": 13166, "cs": 410.0, "ps": 433.0, "n": 4}, {"m": "2024-08", "py": "2023-08", "cur": 14370, "pre": 13832, "cs": 424.0, "ps": 432.0, "n": 4}, {"m": "2024-09", "py": "2023-09", "cur": 13641, "pre": 13080, "cs": 407.0, "ps": 398.0, "n": 4}, {"m": "2024-10", "py": "2023-10", "cur": 13922, "pre": 14674, "cs": 405.0, "ps": 434.0, "n": 4}, {"m": "2024-11", "py": "2023-11", "cur": 12568, "pre": 13113, "cs": 434.0, "ps": 440.0, "n": 4}, {"m": "2024-12", "py": "2023-12", "cur": 12323, "pre": 12051, "cs": 444.0, "ps": 441.0, "n": 4}, {"m": "2025-01", "py": "2024-01", "cur": 11254, "pre": 12964, "cs": 381.0, "ps": 458.0, "n": 4}, {"m": "2025-02", "py": "2024-02", "cur": 12938, "pre": 11640, "cs": 400.0, "ps": 330.0, "n": 4}, {"m": "2025-03", "py": "2024-03", "cur": 15400, "pre": 15154, "cs": 448.0, "ps": 431.0, "n": 4}, {"m": "2025-04", "py": "2024-04", "cur": 13595, "pre": 13914, "cs": 444.0, "ps": 429.0, "n": 4}, {"m": "2025-05", "py": "2024-05", "cur": 13069, "pre": 13703, "cs": 437.0, "ps": 456.0, "n": 4}, {"m": "2025-06", "py": "2024-06", "cur": 12107, "pre": 12192, "cs": 410.0, "ps": 398.0, "n": 4}]}, "2024-08": {"clinics": ["三重", "信林", "台南", "尚儒"], "rows": [{"m": "2024-05", "py": "2023-05", "cur": 11457, "pre": 12114, "cs": 350.0, "ps": 351.0, "n": 4}, {"m": "2024-06", "py": "2023-06", "cur": 10186, "pre": 10897, "cs": 310.0, "ps": 325.0, "n": 4}, {"m": "2024-07", "py": "2023-07", "cur": 10763, "pre": 11273, "cs": 322.0, "ps": 318.0, "n": 4}, {"m": "2024-08", "py": "2023-08", "cur": 12252, "pre": 12463, "cs": 342.0, "ps": 342.0, "n": 4}, {"m": "2024-09", "py": "2023-09", "cur": 11750, "pre": 12385, "cs": 307.0, "ps": 318.0, "n": 4}, {"m": "2024-10", "py": "2023-10", "cur": 11299, "pre": 12390, "cs": 304.0, "ps": 322.0, "n": 4}, {"m": "2024-11", "py": "2023-11", "cur": 10555, "pre": 10931, "cs": 331.0, "ps": 335.0, "n": 4}, {"m": "2024-12", "py": "2023-12", "cur": 10014, "pre": 10349, "cs": 337.0, "ps": 332.0, "n": 4}, {"m": "2025-01", "py": "2024-01", "cur": 9617, "pre": 11432, "cs": 291.0, "ps": 350.0, "n": 4}, {"m": "2025-02", "py": "2024-02", "cur": 11839, "pre": 10742, "cs": 297.0, "ps": 261.0, "n": 4}, {"m": "2025-03", "py": "2024-03", "cur": 12589, "pre": 13059, "cs": 334.0, "ps": 333.0, "n": 4}, {"m": "2025-04", "py": "2024-04", "cur": 11111, "pre": 11710, "cs": 325.0, "ps": 327.0, "n": 4}, {"m": "2025-05", "py": "2024-05", "cur": 11190, "pre": 11457, "cs": 339.0, "ps": 350.0, "n": 4}, {"m": "2025-06", "py": "2024-06", "cur": 10441, "pre": 10186, "cs": 320.0, "ps": 310.0, "n": 4}, {"m": "2025-07", "py": "2024-07", "cur": 10840, "pre": 10763, "cs": 336.0, "ps": 322.0, "n": 4}]}, "2024-09": {"clinics": ["垂楊"], "rows": [{"m": "2024-06", "py": "2023-06", "cur": 2429, "pre": 2001, "cs": 93.0, "ps": 89.0, "n": 1}, {"m": "2024-07", "py": "2023-07", "cur": 2539, "pre": 1964, "cs": 94.0, "ps": 90.0, "n": 1}, {"m": "2024-08", "py": "2023-08", "cur": 2984, "pre": 2337, "cs": 105.0, "ps": 95.0, "n": 1}, {"m": "2024-09", "py": "2023-09", "cur": 2908, "pre": 2616, "cs": 99.0, "ps": 89.0, "n": 1}, {"m": "2024-10", "py": "2023-10", "cur": 2746, "pre": 2740, "cs": 94.0, "ps": 94.0, "n": 1}, {"m": "2024-11", "py": "2023-11", "cur": 2482, "pre": 2318, "cs": 99.0, "ps": 97.0, "n": 1}, {"m": "2024-12", "py": "2023-12", "cur": 2354, "pre": 2344, "cs": 105.0, "ps": 96.0, "n": 1}, {"m": "2025-01", "py": "2024-01", "cur": 2124, "pre": 2510, "cs": 94.0, "ps": 102.0, "n": 1}, {"m": "2025-02", "py": "2024-02", "cur": 2610, "pre": 2418, "cs": 95.0, "ps": 82.0, "n": 1}, {"m": "2025-03", "py": "2024-03", "cur": 3267, "pre": 3365, "cs": 108.0, "ps": 95.0, "n": 1}, {"m": "2025-04", "py": "2024-04", "cur": 2568, "pre": 2613, "cs": 107.0, "ps": 96.0, "n": 1}, {"m": "2025-05", "py": "2024-05", "cur": 2583, "pre": 2602, "cs": 100.0, "ps": 100.0, "n": 1}, {"m": "2025-06", "py": "2024-06", "cur": 2319, "pre": 2429, "cs": 96.0, "ps": 93.0, "n": 1}, {"m": "2025-07", "py": "2024-07", "cur": 2528, "pre": 2539, "cs": 101.0, "ps": 94.0, "n": 1}, {"m": "2025-08", "py": "2024-08", "cur": 2748, "pre": 2984, "cs": 97.0, "ps": 105.0, "n": 1}]}};
+const NAMES={"2024-04":"113/4/1 組","2024-05":"113/5/1 組","2024-06":"113/6/1 組","2024-07":"113/7/1 組","2024-08":"113/8/1 組","2024-09":"113/9/1 組"};
+const COL=["#2563eb","#dc2626","#059669","#d97706","#7c3aed","#0891b2"];
+const keys=Object.keys(D),fmt=n=>Math.round(n).toLocaleString("en-US"),pct=(a,b)=>(a/b-1)*100;
+const sp=v=>(v>=0?"+":"")+v.toFixed(1)+"%";
+const cls=v=>v<0?"neg":"pos";
+const roc=ym=>{const[y,m]=ym.split("-");return (y-1911)+"/"+(+m)};
+const tip=document.getElementById("tip");
+function hover(svg){svg.addEventListener("mousemove",e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t){tip.style.display="none";return}tip.textContent=t;tip.style.display="block";tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY-30)+"px"});svg.addEventListener("mouseleave",()=>tip.style.display="none")}
+const agg=rows=>({cur:rows.reduce((a,r)=>a+r.cur,0),pre:rows.reduce((a,r)=>a+r.pre,0),cs:rows.reduce((a,r)=>a+r.cs,0),ps:rows.reduce((a,r)=>a+r.ps,0)});
+// summary
+let h="<tr><th>組別（調漲月）</th><th>診所</th><th>調漲前3個月 同比</th><th>調漲後12個月人次</th><th>前一年同期</th><th>同比</th><th>平均每診人數 同比</th><th>同比變化（後−前，百分點）</th></tr>";
+keys.forEach(k=>{const r=D[k].rows,a=agg(r.slice(0,3)),b=agg(r.slice(3)),p=pct(a.cur,a.pre),q=pct(b.cur,b.pre),av=pct(b.cur/b.cs,b.pre/b.ps);
+h+=`<tr><td>${NAMES[k]}</td><td style="text-align:left;white-space:normal;min-width:230px">${D[k].clinics.join("、")}</td><td class="${cls(p)}">${sp(p)}</td><td>${fmt(b.cur)}</td><td>${fmt(b.pre)}</td><td class="${cls(q)}">${sp(q)}</td><td class="${cls(av)}">${sp(av)}</td><td class="${cls(q-p)}">${(q-p>=0?"+":"")+(q-p).toFixed(1)}</td></tr>`});
+document.getElementById("sum").innerHTML=h;
+// chart1
+const on={};keys.forEach(k=>on[k]=true);
+const leg=document.getElementById("leg");
+keys.forEach((k,i)=>leg.insertAdjacentHTML("beforeend",`<label><input type="checkbox" checked data-k="${k}"><span class="sw" style="background:${COL[i]}"></span>${NAMES[k]}（${D[k].clinics.length}間）</label>`));
+leg.addEventListener("change",e=>{on[e.target.dataset.k]=e.target.checked;draw1()});
+function draw1(){const svg=document.getElementById("c1"),W=1000,H=400,L=56,R=20,T=16,B=44,yl=-20,yh=30;
+const px=j=>L+(W-L-R)*j/14,y=v=>T+(H-T-B)*(1-(v-yl)/(yh-yl));let s="";
+for(let v=yl;v<=yh;v+=10)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"var(--mute)":"var(--grid)"}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+["-3","-2","-1","1","2","3","4","5","6","7","8","9","10","11","12"].forEach((t,j)=>{s+=`<text x="${px(j)}" y="${H-B+18}" text-anchor="middle">${t}</text>`});
+const mx=(px(2)+px(3))/2;
+s+=`<line x1="${mx}" x2="${mx}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${mx+6}" y="${T+12}">調漲</text>`;
+s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">調漲後第幾個月</text>`;
+keys.forEach((k,i)=>{if(!on[k])return;const r=D[k].rows,v=r.map(q=>pct(q.cur,q.pre)),cl=a=>y(Math.max(yl,Math.min(yh,a)));
+s+=`<polyline fill="none" stroke="${COL[i]}" stroke-width="2.2" stroke-linejoin="round" points="${v.map((a,j)=>px(j)+","+cl(a)).join(" ")}"/>`;
+v.forEach((a,j)=>{s+=`<circle cx="${px(j)}" cy="${cl(a)}" r="3.8" fill="${j<3?"var(--card)":COL[i]}" stroke="${COL[i]}" stroke-width="1.6" data-t="${NAMES[k]}　${roc(r[j].m)}　${sp(a)}（${fmt(r[j].cur)} vs ${fmt(r[j].pre)}）"/>`})});
+svg.innerHTML=s}
+draw1();hover(document.getElementById("c1"));
+// chart2 + table
+const tabs=document.getElementById("tabs");
+keys.forEach(k=>tabs.insertAdjacentHTML("beforeend",`<button data-k="${k}">${NAMES[k]}</button>`));
+tabs.addEventListener("click",e=>{if(e.target.dataset.k)show(e.target.dataset.k)});
+function show(k){[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+document.getElementById("cl").textContent="診所："+D[k].clinics.join("、");
+const rows=D[k].rows.slice(3),svg=document.getElementById("c2"),W=1000,H=360,L=64,R=20,T=16,B=40;
+const all=rows.flatMap(r=>[r.cur,r.pre]),lo=Math.floor(Math.min(...all)*.9/1000)*1000,hi=Math.ceil(Math.max(...all)*1.05/1000)*1000;
+const x=j=>L+(W-L-R)*j/11,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));let s="";
+for(let n=0;n<=4;n++){const v=lo+(hi-lo)*n/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+rows.forEach((r,j)=>s+=`<text x="${x(j)}" y="${H-B+18}" text-anchor="middle">${roc(r.m)}</text>`);
+const line=(key,c,dash)=>{s+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" ${dash?'stroke-dasharray="6 4"':""} points="${rows.map((r,j)=>x(j)+","+y(r[key])).join(" ")}"/>`;rows.forEach((r,j)=>s+=`<circle cx="${x(j)}" cy="${y(r[key])}" r="3.5" fill="${c}" data-t="${roc(key==="cur"?r.m:r.py)}　${fmt(r[key])} 人次"/>`)};
+line("pre","var(--c2)",true);line("cur","var(--c1)",false);
+s+=`<text x="${W-R}" y="${T+10}" text-anchor="end" style="fill:var(--c1);font-weight:700">實線＝調漲後</text><text x="${W-R}" y="${T+26}" text-anchor="end">虛線＝前一年同期</text>`;
+svg.innerHTML=s;
+let t="<tr><th>月份</th><th>第幾月</th><th>人次</th><th>去年同月</th><th>同比</th><th>診節</th><th>平均每診</th><th>去年平均每診</th></tr>";
+D[k].rows.forEach((r,j)=>{const p=pct(r.cur,r.pre),pre=j<3;t+=`<tr class="${pre?"pre":""}"><td>${roc(r.m)}${pre?"（調漲前）":""}</td><td>${pre?j-3:j-2}</td><td>${fmt(r.cur)}</td><td>${fmt(r.pre)}</td><td class="${cls(p)}">${sp(p)}</td><td>${fmt(r.cs)}</td><td>${(r.cur/r.cs).toFixed(1)}</td><td>${(r.pre/r.ps).toFixed(1)}</td></tr>`});
+const b=agg(D[k].rows.slice(3));t+=`<tr class="tot"><td>調漲後12個月合計</td><td></td><td>${fmt(b.cur)}</td><td>${fmt(b.pre)}</td><td class="${cls(pct(b.cur,b.pre))}">${sp(pct(b.cur,b.pre))}</td><td>${fmt(b.cs)}</td><td>${(b.cur/b.cs).toFixed(1)}</td><td>${(b.pre/b.ps).toFixed(1)}</td></tr>`;
+document.getElementById("tbl").innerHTML=t}
+hover(document.getElementById("c2"));show(keys[0]);
+</script></body></html>
